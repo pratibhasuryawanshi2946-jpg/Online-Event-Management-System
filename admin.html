@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Panel</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#1e3a8a,#2563eb);
+min-height:100vh;
+}
+
+/* HEADER */
+
+header{
+text-align:center;
+color:white;
+padding:20px;
+font-size:24px;
+font-weight:600;
+}
+
+/* CONTAINER */
+
+.container{
+max-width:1000px;
+margin:auto;
+padding:25px;
+}
+
+/* CARD */
+
+.card{
+background:white;
+padding:25px;
+border-radius:12px;
+margin-bottom:25px;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+/* INPUT */
+
+input,select{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:8px;
+border:1px solid #ddd;
+}
+
+/* BUTTON */
+
+button{
+padding:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:500;
+}
+
+.success{
+background:#16a34a;
+color:white;
+width:100%;
+}
+
+.primary{
+background:#1e3a8a;
+color:white;
+width:100%;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+
+th{
+background:#1e3a8a;
+color:white;
+padding:10px;
+}
+
+td{
+padding:10px;
+text-align:center;
+border-bottom:1px solid #ddd;
+}
+
+/* LOGIN MODAL */
+
+.login-modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.6);
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.login-box{
+background:white;
+padding:35px;
+border-radius:15px;
+width:90%;
+max-width:350px;
+text-align:center;
+box-shadow:0 20px 40px rgba(0,0,0,0.3);
+animation:popup 0.4s ease;
+}
+
+.login-box h2{
+margin-bottom:15px;
+color:#1e3a8a;
+}
+
+.login-box input{
+margin-top:10px;
+}
+
+.login-btn{
+background:#1e3a8a;
+color:white;
+margin-top:15px;
+}
+
+.login-btn:hover{
+background:#2563eb;
+}
+
+/* HIDDEN */
+
+.hidden{
+display:none;
+}
+
+/* ANIMATION */
+
+@keyframes popup{
+
+from{
+transform:scale(0.8);
+opacity:0;
+}
+
+to{
+transform:scale(1);
+opacity:1;
+}
+
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+.container{
+padding:15px;
+}
+
+table{
+font-size:14px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>Admin Panel</header>
+
+<!-- LOGIN POPUP -->
+
+<div class="login-modal" id="loginModal">
+
+<div class="login-box">
+
+<h2>Admin Login</h2>
+
+<input type="text" id="adminUser" placeholder="Username">
+
+<input type="password" id="adminPass" placeholder="Password">
+
+<button class="login-btn" onclick="adminLogin()">Login</button>
+
+</div>
+
+</div>
+
+<div class="container hidden" id="adminPanel">
+
+<div class="card">
+
+<h3>Add Event</h3>
+
+<input type="text" id="name" placeholder="Event Name">
+
+<select id="category">
+<option>Technical</option>
+<option>Cultural</option>
+<option>Sports</option>
+</select>
+
+<input type="date" id="date">
+
+<input type="text" id="venue" placeholder="Venue">
+
+<select id="status">
+<option>Open</option>
+<option>Closed</option>
+</select>
+
+<button class="success" onclick="addEvent()">Add Event</button>
+
+</div>
+
+<div class="card">
+
+<h3>All Events</h3>
+
+<table id="table">
+
+<tr>
+<th>Name</th>
+<th>Category</th>
+<th>Date</th>
+<th>Delete</th>
+</tr>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let events=JSON.parse(localStorage.getItem("events")) || [];
+
+function save(){
+localStorage.setItem("events",JSON.stringify(events));
+}
+
+/* ADMIN LOGIN */
+
+function adminLogin(){
+
+let user=document.getElementById("adminUser").value;
+let pass=document.getElementById("adminPass").value;
+
+if(user==="admin" && pass==="1234"){
+
+document.getElementById("loginModal").style.display="none";
+document.getElementById("adminPanel").classList.remove("hidden");
+
+render();
+
+}else{
+
+alert("Invalid Username or Password");
+
+}
+
+}
+
+/* ADD EVENT */
+
+function addEvent(){
+
+let e={
+name:document.getElementById("name").value,
+category:document.getElementById("category").value,
+date:document.getElementById("date").value,
+venue:document.getElementById("venue").value,
+status:document.getElementById("status").value
+}
+
+events.push(e);
+
+save();
+
+render();
+
+}
+
+/* TABLE */
+
+function render(){
+
+let table=document.getElementById("table");
+
+table.innerHTML="<tr><th>Name</th><th>Category</th><th>Date</th><th>Delete</th></tr>";
+
+events.forEach((e,i)=>{
+
+table.innerHTML+=`
+<tr>
+<td>${e.name}</td>
+<td>${e.category}</td>
+<td>${e.date}</td>
+<td><button onclick="deleteEvent(${i})">Delete</button></td>
+</tr>
+`;
+
+});
+
+}
+
+/* DELETE */
+
+function deleteEvent(i){
+
+events.splice(i,1);
+
+save();
+
+render();
+
+}
+
+</script>
+
+</body>
+</html>
